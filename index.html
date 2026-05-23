@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f0d">
+  <title>RideLoop Garage v0.3</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #0b0f0d;
+      --panel: #111813;
+      --panel-2: #17201a;
+      --panel-3: #1f2922;
+      --line: #314038;
+      --text: #f7f1e7;
+      --muted: #b8ad9f;
+      --soft: #d8cdbc;
+      --orange: #f15f1b;
+      --orange-2: #c64d18;
+      --gold: #c4b27a;
+      --blue: #9cc7ff;
+      --green: #a5efad;
+      --red: #ff9b96;
+      --shadow: rgba(0, 0, 0, .24);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(241, 95, 27, .18), transparent 34rem),
+        linear-gradient(180deg, #0b0f0d 0%, #101611 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      letter-spacing: 0;
+      padding-bottom: 78px;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--orange);
+      color: white;
+      cursor: pointer;
+      font-weight: 800;
+      min-height: 42px;
+      padding: 10px 12px;
+    }
+    button:hover { background: var(--orange-2); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    button.secondary { background: var(--panel-3); border-color: var(--line); color: var(--text); }
+    button.secondary:hover { background: #26352b; }
+    button.ghost { background: transparent; border-color: var(--line); color: var(--soft); }
+    button.ghost:hover { background: var(--panel-2); }
+    button.danger { background: #5d2424; border-color: #8b3939; }
+    button.danger:hover { background: #743030; }
+    button.slim { min-height: 34px; padding: 7px 9px; font-size: 13px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0f1512;
+      border: 1px solid #344238;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 16px;
+      margin: 5px 0;
+      padding: 11px 12px;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    label {
+      color: var(--muted);
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      margin-top: 7px;
+      text-transform: uppercase;
+    }
+
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 22px 14px 18px;
+    }
+    .brand {
+      color: #ffd3bf;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 { font-size: clamp(28px, 6vw, 48px); line-height: 1; margin: 9px 0 7px; }
+    h2 { font-size: 21px; line-height: 1.1; margin: 0 0 12px; }
+    h3 { font-size: 15px; margin: 0 0 8px; }
+    p { line-height: 1.45; margin: 0 0 10px; }
+    .sub, .small { color: var(--muted); line-height: 1.38; }
+    .small { font-size: 13px; }
+
+    .tabs {
+      align-items: center;
+      background: rgba(14, 20, 17, .96);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .tabs button {
+      background: #18221c;
+      border-color: #2d3c33;
+      color: var(--soft);
+      min-height: 35px;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+    .tabs button.on { background: var(--orange); border-color: var(--orange); color: white; }
+
+    main { padding: 12px; }
+    .screen { display: block; }
+    .stack { display: grid; gap: 10px; }
+    .card {
+      background: rgba(17, 24, 19, .94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 12px 26px var(--shadow);
+      padding: 13px;
+    }
+    .notice {
+      background: #151d18;
+      border-left: 4px solid var(--orange);
+      border-radius: 8px;
+      color: #ded4c6;
+      line-height: 1.42;
+      padding: 10px 12px;
+    }
+    .grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-grid { display: grid; gap: 6px; }
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 84px;
+      padding: 12px;
+    }
+    .metric b { display: block; font-size: 28px; line-height: 1.1; }
+    .metric span {
+      color: var(--muted);
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      margin-top: 5px;
+      text-transform: uppercase;
+    }
+    .row {
+      align-items: flex-start;
+      border-top: 1px solid rgba(255, 255, 255, .075);
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      padding: 11px 0;
+    }
+    .row:first-child { border-top: 0; padding-top: 0; }
+    .row:last-child { padding-bottom: 0; }
+    .row-main { min-width: 0; }
+    .row-actions {
+      align-items: flex-end;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      min-width: 94px;
+    }
+    .title { font-weight: 850; overflow-wrap: anywhere; }
+    .pill {
+      border: 1px solid #45564b;
+      border-radius: 999px;
+      color: #e5d9ca;
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 5px 8px;
+      white-space: nowrap;
+    }
+    .pill.red { border-color: #7c4240; color: var(--red); }
+    .pill.gold { border-color: #705e2d; color: #ffe0a0; }
+    .pill.green { border-color: #427447; color: var(--green); }
+    .pill.blue { border-color: #3a5674; color: var(--blue); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .empty { color: var(--muted); padding: 8px 0; }
+    .board { display: grid; gap: 10px; }
+    .col {
+      background: #101813;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .item {
+      background: var(--panel-2);
+      border: 1px solid #2c3931;
+      border-radius: 8px;
+      margin-top: 8px;
+      padding: 9px;
+    }
+    .split { display: grid; gap: 10px; }
+    .toolbar {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .nav {
+      background: #101612;
+      border-top: 1px solid var(--line);
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      left: 0;
+      position: fixed;
+      right: 0;
+      z-index: 6;
+    }
+    .nav button {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      color: #bfb5a8;
+      font-size: 11px;
+      min-height: 58px;
+      padding: 7px 3px;
+    }
+    .nav button.on { background: #18221c; color: white; }
+    .nav .mark { display: block; font-size: 18px; line-height: 1.2; }
+    .toast {
+      background: #213228;
+      border: 1px solid #466050;
+      border-radius: 8px;
+      bottom: 72px;
+      box-shadow: 0 12px 26px var(--shadow);
+      color: white;
+      left: 12px;
+      max-width: calc(100vw - 24px);
+      opacity: 0;
+      padding: 10px 12px;
+      pointer-events: none;
+      position: fixed;
+      transform: translateY(8px);
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 10;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .danger-zone { border-color: #633333; }
+
+    @media (min-width: 720px) {
+      body { padding-bottom: 0; }
+      main { padding: 16px; }
+      .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+      .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .nav { display: none; }
+    }
+
+    @media (min-width: 1020px) {
+      .board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">RideLoop Garage v0.3</div>
+      <h1>Garage assistant for real riders.</h1>
+      <p class="sub">Bikes, riders, prep, service, setup memory, manuals, parts, and workflow in one local-first app.</p>
+    </header>
+    <div class="tabs" id="tabs"></div>
+    <main id="app"></main>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const storageKey = "rideloop-v03";
+    const legacyKey = "rideloop-v02";
+    const screens = ["Home", "Garage", "Log Ride", "Prep", "Service", "Setup", "Manuals", "Parts", "Flow", "Backup"];
+    const bottom = ["Home", "Garage", "Log Ride", "Service", "Flow"];
+    const stages = ["Inbox", "Diagnose", "Parts to Order", "Waiting on Parts", "Service / Repair", "Ready Check", "Done"];
+    const priorities = ["Low", "Medium", "High"];
+    const partStatuses = ["Need to identify", "Need to order", "In stock", "Watch item"];
+    let current = "Home";
+    let lastPrep = [];
+
+    function id() {
+      return Math.random().toString(36).slice(2, 9);
+    }
+
+    const seed = {
+      version: 3,
+      active: "b1",
+      riders: [
+        { id: "r1", name: "Jason", height: "5ft 10in", weight: "185 lb", skill: "Experienced", notes: "Prefers planted front end, traction, and less deflection in rocky singletrack." }
+      ],
+      bikes: [
+        { id: "b1", year: "2021", make: "Husqvarna", model: "TE 300", type: "2-stroke", hours: 87.4, rider: "r1", notes: "Trail/enduro bike." }
+      ],
+      rides: [],
+      tasks: [
+        { id: id(), bike: "b1", title: "Clean and oil air filter", priority: "High", stage: "Service / Repair", status: "Open", notes: "Dusty ride condition." },
+        { id: id(), bike: "b1", title: "Inspect front brake feel", priority: "Medium", stage: "Diagnose", status: "Open", notes: "Felt soft after last ride." },
+        { id: id(), bike: "b1", title: "Rear tire watch item", priority: "Medium", stage: "Parts to Order", status: "Open", notes: "Slipping on loose climbs." }
+      ],
+      setups: [
+        { id: id(), bike: "b1", rider: "r1", terrain: "Rocky singletrack", front: "9", rear: "8", suspension: "Fork comp -1", good: "Rear hooked up well.", bad: "Front deflected on square-edge rocks.", next: "Try fork compression one click softer." }
+      ],
+      manuals: [],
+      parts: [
+        { id: id(), bike: "b1", type: "Air filter oil", brand: "", status: "Need to order", notes: "Low stock." }
+      ],
+      notes: []
+    };
+
+    function migrate(data) {
+      const next = { ...seed, ...data };
+      next.version = 3;
+      next.notes = next.notes || [];
+      next.manuals = next.manuals || [];
+      next.parts = next.parts || [];
+      next.rides = next.rides || [];
+      next.tasks = next.tasks || [];
+      next.setups = (next.setups || []).map((s) => ({ ...s, suspension: s.suspension || s.susp || "" }));
+      next.active = next.active || next.bikes?.[0]?.id || "";
+      return next;
+    }
+
+    function loadDb() {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) return migrate(JSON.parse(saved));
+      const legacy = localStorage.getItem(legacyKey);
+      if (legacy) return migrate(JSON.parse(legacy));
+      return structuredClone(seed);
+    }
+
+    let db = loadDb();
+
+    function save(message) {
+      localStorage.setItem(storageKey, JSON.stringify(db));
+      render();
+      if (message) flash(message);
+    }
+
+    function flash(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(flash.timer);
+      flash.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
+    }
+
+    function val(idName) {
+      return document.getElementById(idName)?.value?.trim() || "";
+    }
+
+    function bikeName(bikeId) {
+      const b = db.bikes.find((item) => item.id === bikeId);
+      return b ? [b.year, b.make, b.model].filter(Boolean).join(" ") : "Unassigned bike";
+    }
+
+    function riderName(riderId) {
+      return db.riders.find((item) => item.id === riderId)?.name || "Unassigned rider";
+    }
+
+    function options(list, label, selected) {
+      return list.map((item) => `<option value="${esc(item.id)}" ${item.id === selected ? "selected" : ""}>${esc(label(item))}</option>`).join("");
+    }
+
+    function rawOptions(list, selected) {
+      return list.map((item) => `<option ${item === selected ? "selected" : ""}>${esc(item)}</option>`).join("");
+    }
+
+    function activeBike() {
+      return db.bikes.find((item) => item.id === db.active) || db.bikes[0] || {};
+    }
+
+    function openTasks(bikeId = db.active) {
+      return db.tasks.filter((task) => task.status !== "Done" && task.bike === bikeId);
+    }
+
+    function neededParts(bikeId = db.active) {
+      return db.parts.filter((part) => part.status !== "In stock" && part.bike === bikeId);
+    }
+
+    function readinessScore(bikeId = db.active) {
+      const tasks = openTasks(bikeId);
+      const parts = neededParts(bikeId);
+      const high = tasks.filter((task) => task.priority === "High").length;
+      const medium = tasks.filter((task) => task.priority === "Medium").length;
+      return Math.max(5, Math.min(100, 100 - high * 18 - medium * 8 - parts.length * 6));
+    }
+
+    function priorityClass(priority) {
+      return priority === "High" ? "red" : priority === "Medium" ? "gold" : "green";
+    }
+
+    function layout() {
+      tabs.innerHTML = screens.map((screen) => `<button class="${screen === current ? "on" : ""}" onclick="go('${screen}')">${screen}</button>`).join("");
+      nav.innerHTML = bottom.map((screen) => `<button class="${screen === current ? "on" : ""}" onclick="go('${screen}')"><span class="mark">${navMark(screen)}</span>${screen.replace("Log Ride", "Log")}</button>`).join("");
+    }
+
+    function navMark(screen) {
+      return { Home: "RDY", Garage: "BIK", "Log Ride": "LOG", Service: "SRV", Flow: "WRK" }[screen] || "";
+    }
+
+    function go(screen) {
+      current = screen;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function render() {
+      layout();
+      app.innerHTML = view(current);
+    }
+
+    function view(screen) {
+      if (screen === "Home") return home();
+      if (screen === "Garage") return garage();
+      if (screen === "Log Ride") return rideLog();
+      if (screen === "Prep") return prep();
+      if (screen === "Service") return service();
+      if (screen === "Setup") return setup();
+      if (screen === "Manuals") return manuals();
+      if (screen === "Parts") return partsView();
+      if (screen === "Flow") return flow();
+      return backup();
+    }
+
+    function home() {
+      const b = activeBike();
+      const tasks = openTasks();
+      const parts = neededParts();
+      const score = readinessScore();
+      return `<section class="screen stack">
+        <div class="toolbar">
+          <div>
+            <label>Active bike</label>
+            <select onchange="db.active=this.value;save('Active bike updated')">${options(db.bikes, (x) => bikeName(x.id), db.active)}</select>
+          </div>
+          <button class="secondary" onclick="go('Prep')">Build prep list</button>
+        </div>
+        <div class="grid">
+          <div class="metric"><b>${score}%</b><span>Ride ready</span></div>
+          <div class="metric"><b>${tasks.length}</b><span>Open tasks</span></div>
+          <div class="metric"><b>${esc(b.hours || 0)}</b><span>Engine hrs</span></div>
+          <div class="metric"><b>${parts.length}</b><span>Parts needed</span></div>
+        </div>
+        <div class="split">
+          <div class="card">
+            <h2>Next best actions</h2>
+            ${tasks.length ? tasks.slice(0, 7).map(taskRow).join("") : `<div class="empty">No open actions for this bike.</div>`}
+          </div>
+          <div class="card">
+            <h2>Quick voice/text note</h2>
+            <p class="small">Example: Two hour rocky dusty ride. Rear traction good at 8 psi. Front deflected. Brake felt soft.</p>
+            <textarea id="quickNote" placeholder="Dictate or type a ride, setup, service, or parts note."></textarea>
+            <div class="actions">
+              <button onclick="parseQuick()">Parse note</button>
+              <button class="secondary" onclick="saveQuickOnly()">Save note only</button>
+            </div>
+          </div>
+        </div>
+        <div class="notice">Safety rule: RideLoop does not guess torque specs, fluid capacities, or critical procedures. Use saved manuals as sources and verify exact specs before doing the work.</div>
+      </section>`;
+    }
+
+    function garage() {
+      return `<section class="screen stack">
+        <div class="split">
+          <div class="card">
+            <h2>Add bike</h2>
+            <div class="form-grid">
+              <input id="bikeYear" placeholder="Year">
+              <input id="bikeMake" placeholder="Make">
+              <input id="bikeModel" placeholder="Model">
+              <input id="bikeType" placeholder="2-stroke / 4-stroke">
+              <input id="bikeHours" type="number" step=".1" placeholder="Engine hours">
+              <select id="bikeRider">${options(db.riders, (r) => r.name, "")}</select>
+            </div>
+            <textarea id="bikeNotes" placeholder="Bike notes"></textarea>
+            <button onclick="addBike()">Add bike</button>
+          </div>
+          <div class="card">
+            <h2>Add rider</h2>
+            <div class="form-grid">
+              <input id="riderName" placeholder="Name">
+              <input id="riderHeight" placeholder="Height">
+              <input id="riderWeight" placeholder="Weight">
+              <input id="riderSkill" placeholder="Skill">
+            </div>
+            <textarea id="riderNotes" placeholder="Preferences, injury notes, setup feel"></textarea>
+            <button onclick="addRider()">Add rider</button>
+          </div>
+        </div>
+        <div class="split">
+          <div class="card">
+            <h2>Bikes</h2>
+            ${db.bikes.length ? db.bikes.map(bikeRow).join("") : `<div class="empty">No bikes yet.</div>`}
+          </div>
+          <div class="card">
+            <h2>Riders</h2>
+            ${db.riders.length ? db.riders.map(riderRow).join("") : `<div class="empty">No riders yet.</div>`}
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function rideLog() {
+      return `<section class="screen stack">
+        <div class="card">
+          <h2>Log a ride</h2>
+          <div class="form-grid">
+            <select id="rideBike">${options(db.bikes, (x) => bikeName(x.id), db.active)}</select>
+            <select id="rideRider">${options(db.riders, (x) => x.name, "")}</select>
+            <input id="rideHours" type="number" step=".1" placeholder="Ride hours">
+            <input id="rideTerrain" placeholder="Terrain">
+            <input id="rideWeather" placeholder="Weather">
+            <input id="rideDate" type="date" value="${new Date().toISOString().slice(0, 10)}">
+          </div>
+          <textarea id="rideNotes" placeholder="Ride notes, problems, setup feel"></textarea>
+          <button onclick="addRide()">Save ride + update hours</button>
+        </div>
+        <div class="card">
+          <h2>Ride history</h2>
+          ${db.rides.length ? db.rides.map(rideRow).join("") : `<div class="empty">No rides yet.</div>`}
+        </div>
+      </section>`;
+    }
+
+    function prep() {
+      return `<section class="screen stack">
+        <div class="card">
+          <h2>Pre-ride checklist</h2>
+          <div class="form-grid">
+            <select id="prepBike">${options(db.bikes, (x) => bikeName(x.id), db.active)}</select>
+            <input id="prepTerrain" placeholder="Terrain: rocky, dusty, mud, water, sand">
+            <select id="prepLength">
+              <option>Short local</option>
+              <option>Half day</option>
+              <option>Long remote ride</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button onclick="genPrep()">Generate checklist</button>
+            <button class="secondary" onclick="addPrepTasks()">Add checklist as tasks</button>
+          </div>
+        </div>
+        <div id="prepOut" class="card">
+          <h2>Checklist</h2>
+          <div class="empty">Generate a list for the ride you are planning.</div>
+        </div>
+      </section>`;
+    }
+
+    function service() {
+      return `<section class="screen stack">
+        <div class="split">
+          <div class="card">
+            <h2>Routine guides</h2>
+            <div class="actions">
+              <button class="secondary" onclick="guide('Air filter')">Air filter</button>
+              <button class="secondary" onclick="guide('Oil / trans fluid')">Oil</button>
+              <button class="secondary" onclick="guide('Chain adjust')">Chain</button>
+              <button class="secondary" onclick="guide('Brake check')">Brakes</button>
+            </div>
+            <div id="guideOut" class="stack" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <h2>Add service task</h2>
+            <div class="form-grid">
+              <select id="taskBike">${options(db.bikes, (x) => bikeName(x.id), db.active)}</select>
+              <input id="taskTitle" placeholder="Task">
+              <select id="taskPriority">${rawOptions(priorities, "Medium")}</select>
+              <select id="taskStage">${rawOptions(stages, "Inbox")}</select>
+            </div>
+            <textarea id="taskNotes" placeholder="Notes"></textarea>
+            <button onclick="addTask()">Add task</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Service tasks</h2>
+          ${db.tasks.length ? db.tasks.map(taskRow).join("") : `<div class="empty">No service tasks yet.</div>`}
+        </div>
+      </section>`;
+    }
+
+    function setup() {
+      return `<section class="screen stack">
+        <div class="card">
+          <h2>Add setup memory</h2>
+          <div class="form-grid">
+            <select id="setupBike">${options(db.bikes, (x) => bikeName(x.id), db.active)}</select>
+            <select id="setupRider">${options(db.riders, (x) => x.name, "")}</select>
+            <input id="setupTerrain" placeholder="Terrain">
+            <input id="setupFront" placeholder="Front psi">
+            <input id="setupRear" placeholder="Rear psi">
+            <input id="setupSuspension" placeholder="Suspension notes">
+          </div>
+          <textarea id="setupGood" placeholder="What worked?"></textarea>
+          <textarea id="setupBad" placeholder="What felt bad?"></textarea>
+          <textarea id="setupNext" placeholder="Try next"></textarea>
+          <button onclick="addSetup()">Save setup</button>
+        </div>
+        <div class="card">
+          <h2>Setup memories</h2>
+          ${db.setups.length ? db.setups.map(setupRow).join("") : `<div class="empty">No setup memories yet.</div>`}
+        </div>
+      </section>`;
+    }
+
+    function manuals() {
+      return `<section class="screen stack">
+        <div class="notice">Save trusted sources here. Exact specs and procedures should come from an official manual or documented source.</div>
+        <div class="card">
+          <h2>Add manual/source</h2>
+          <div class="form-grid">
+            <select id="manualBike">${options(db.bikes, (x) => bikeName(x.id), db.active)}</select>
+            <input id="manualTitle" placeholder="Manual/source title">
+            <input id="manualUrl" placeholder="Official link or file note">
+          </div>
+          <textarea id="manualNotes" placeholder="Page refs, source notes, what this covers"></textarea>
+          <button onclick="addManual()">Save manual/source</button>
+        </div>
+        <div class="card">
+          <h2>Library</h2>
+          ${db.manuals.length ? db.manuals.map(manualRow).join("") : `<div class="empty">No manuals yet.</div>`}
+        </div>
+      </section>`;
+    }
+
+    function partsView() {
+      return `<section class="screen stack">
+        <div class="notice">MVP tracks your parts and supplies. Compatibility recommendations stay manual until you have trusted source data.</div>
+        <div class="card">
+          <h2>Add part/supply</h2>
+          <div class="form-grid">
+            <select id="partBike">${options(db.bikes, (x) => bikeName(x.id), db.active)}</select>
+            <input id="partType" placeholder="Type">
+            <input id="partBrand" placeholder="Brand/item">
+            <select id="partStatus">${rawOptions(partStatuses, "Need to identify")}</select>
+          </div>
+          <textarea id="partNotes" placeholder="Part number, link, compatibility notes"></textarea>
+          <button onclick="addPart()">Save part</button>
+        </div>
+        <div class="card">
+          <h2>Parts</h2>
+          ${db.parts.length ? db.parts.map(partRow).join("") : `<div class="empty">No parts yet.</div>`}
+        </div>
+      </section>`;
+    }
+
+    function flow() {
+      return `<section class="screen stack">
+        <div class="card">
+          <h2>MotoShop Flow</h2>
+          <div class="board">
+            ${stages.map((stage) => `<div class="col">
+              <h3>${esc(stage)}</h3>
+              ${db.tasks.filter((task) => task.stage === stage && task.status !== "Done").map(flowItem).join("") || `<div class="empty">Empty</div>`}
+            </div>`).join("")}
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function backup() {
+      return `<section class="screen stack">
+        <div class="card">
+          <h2>Export / import</h2>
+          <p class="small">Export keeps your garage data portable. Import replaces the current local data after confirmation.</p>
+          <div class="actions">
+            <button onclick="exportData()">Export JSON</button>
+            <button class="secondary" onclick="importData()">Import JSON</button>
+          </div>
+          <textarea id="rawData" placeholder="Export appears here. Paste JSON here to import."></textarea>
+        </div>
+        <div class="card danger-zone">
+          <h2>Reset local app</h2>
+          <p class="small">This clears local browser data for RideLoop Garage on this device.</p>
+          <button class="danger" onclick="resetDemo()">Reset demo data</button>
+        </div>
+      </section>`;
+    }
+
+    function rowShell(main, actions = "") {
+      return `<div class="row"><div class="row-main">${main}</div><div class="row-actions">${actions}</div></div>`;
+    }
+
+    function rowButtons(collection, itemId) {
+      return `<button class="ghost slim" onclick="editItem('${collection}','${itemId}')">Edit</button><button class="ghost slim" onclick="deleteItem('${collection}','${itemId}')">Delete</button>`;
+    }
+
+    function bikeRow(b) {
+      const active = b.id === db.active ? `<span class="pill green">Active</span>` : `<button class="ghost slim" onclick="db.active='${b.id}';save('Active bike updated')">Make active</button>`;
+      return rowShell(`<div class="title">${esc(bikeName(b.id))}</div><div class="small">${esc(b.type)} - ${esc(b.hours)} hrs - Rider: ${esc(riderName(b.rider))}<br>${esc(b.notes)}</div>`, `${active}${rowButtons("bikes", b.id)}`);
+    }
+
+    function riderRow(r) {
+      return rowShell(`<div class="title">${esc(r.name)}</div><div class="small">${esc(r.height)} - ${esc(r.weight)} - ${esc(r.skill)}<br>${esc(r.notes)}</div>`, rowButtons("riders", r.id));
+    }
+
+    function rideRow(r) {
+      return rowShell(`<div class="title">${esc(r.terrain || "Ride")} - ${esc(bikeName(r.bike))}</div><div class="small">${esc(r.date)} - ${esc(r.hours || 0)} hrs - ${esc(riderName(r.rider))}<br>${esc(r.weather || "")}<br>${esc(r.notes)}</div>`, rowButtons("rides", r.id));
+    }
+
+    function taskRow(t) {
+      const doneButton = t.status === "Done" ? "" : `<button class="secondary slim" onclick="done('${t.id}')">Done</button>`;
+      return rowShell(`<div class="title">${esc(t.title)}</div><div class="small">${esc(bikeName(t.bike))} - ${esc(t.stage)}<br>${esc(t.notes)}</div><span class="pill ${priorityClass(t.priority)}">${esc(t.priority)}</span>`, `${doneButton}${rowButtons("tasks", t.id)}`);
+    }
+
+    function setupRow(s) {
+      return rowShell(`<div class="title">${esc(s.terrain || "Setup")} - ${esc(bikeName(s.bike))}</div><div class="small">Rider: ${esc(riderName(s.rider))} - F/R: ${esc(s.front)}/${esc(s.rear)} psi - ${esc(s.suspension)}<br><b>Good:</b> ${esc(s.good)}<br><b>Bad:</b> ${esc(s.bad)}<br><b>Try:</b> ${esc(s.next)}</div>`, rowButtons("setups", s.id));
+    }
+
+    function manualRow(m) {
+      const link = m.url ? `<br><a href="${esc(m.url)}" target="_blank" rel="noreferrer" style="color:var(--blue)">${esc(m.url)}</a>` : "";
+      return rowShell(`<div class="title">${esc(m.title)}</div><div class="small">${esc(bikeName(m.bike))}${link}<br>${esc(m.notes)}</div>`, rowButtons("manuals", m.id));
+    }
+
+    function partRow(p) {
+      const cls = p.status === "In stock" ? "green" : p.status === "Need to order" ? "red" : "gold";
+      return rowShell(`<div class="title">${esc(p.type)} ${p.brand ? "- " + esc(p.brand) : ""}</div><div class="small">${esc(bikeName(p.bike))}<br>${esc(p.notes)}</div><span class="pill ${cls}">${esc(p.status)}</span>`, rowButtons("parts", p.id));
+    }
+
+    function flowItem(t) {
+      return `<div class="item">
+        <div class="title">${esc(t.title)}</div>
+        <div class="small">${esc(bikeName(t.bike))}<br>${esc(t.priority)} priority</div>
+        <div class="actions">
+          <button class="ghost slim" onclick="move('${t.id}',-1)">Prev</button>
+          <button class="ghost slim" onclick="move('${t.id}',1)">Next</button>
+          <button class="secondary slim" onclick="done('${t.id}')">Done</button>
+        </div>
+      </div>`;
+    }
+
+    function addBike() {
+      const item = { id: id(), year: val("bikeYear"), make: val("bikeMake"), model: val("bikeModel"), type: val("bikeType"), hours: Number(val("bikeHours") || 0), rider: val("bikeRider"), notes: val("bikeNotes") };
+      if (!item.make && !item.model) return flash("Add at least a make or model");
+      db.bikes.push(item);
+      db.active = item.id;
+      save("Bike added");
+    }
+
+    function addRider() {
+      const item = { id: id(), name: val("riderName"), height: val("riderHeight"), weight: val("riderWeight"), skill: val("riderSkill"), notes: val("riderNotes") };
+      if (!item.name) return flash("Add a rider name");
+      db.riders.push(item);
+      save("Rider added");
+    }
+
+    function addRide() {
+      const hours = Number(val("rideHours") || 0);
+      const bikeId = val("rideBike");
+      db.rides.unshift({ id: id(), bike: bikeId, rider: val("rideRider"), hours, terrain: val("rideTerrain"), weather: val("rideWeather"), date: val("rideDate"), notes: val("rideNotes") });
+      const b = db.bikes.find((item) => item.id === bikeId);
+      if (b && hours) b.hours = Number((Number(b.hours || 0) + hours).toFixed(1));
+      autoFromText(`${val("rideNotes")} ${val("rideTerrain")}`, bikeId);
+      save("Ride logged");
+    }
+
+    function addTask() {
+      const item = { id: id(), bike: val("taskBike"), title: val("taskTitle"), priority: val("taskPriority"), stage: val("taskStage"), status: "Open", notes: val("taskNotes") };
+      if (!item.title) return flash("Add a task title");
+      db.tasks.push(item);
+      save("Task added");
+    }
+
+    function addSetup() {
+      const item = { id: id(), bike: val("setupBike"), rider: val("setupRider"), terrain: val("setupTerrain"), front: val("setupFront"), rear: val("setupRear"), suspension: val("setupSuspension"), good: val("setupGood"), bad: val("setupBad"), next: val("setupNext") };
+      db.setups.unshift(item);
+      save("Setup saved");
+    }
+
+    function addManual() {
+      const item = { id: id(), bike: val("manualBike"), title: val("manualTitle"), url: val("manualUrl"), notes: val("manualNotes") };
+      if (!item.title) return flash("Add a manual/source title");
+      db.manuals.push(item);
+      save("Manual/source saved");
+    }
+
+    function addPart() {
+      const item = { id: id(), bike: val("partBike"), type: val("partType"), brand: val("partBrand"), status: val("partStatus"), notes: val("partNotes") };
+      if (!item.type) return flash("Add a part type");
+      db.parts.push(item);
+      save("Part saved");
+    }
+
+    function genPrep() {
+      const terrain = val("prepTerrain").toLowerCase();
+      const length = val("prepLength");
+      const list = [
+        "Fuel level and premix/oil plan",
+        "Tire pressure and tire condition",
+        "Chain tension and chain lube",
+        "Front and rear brake feel",
+        "Levers, pedals, throttle, and clutch feel",
+        "Basic tool pack and water"
+      ];
+      if (terrain.includes("dust")) list.unshift("Clean and oil air filter");
+      if (terrain.includes("rock")) list.push("Inspect skid plate, rims, spokes, and tire sidewalls");
+      if (terrain.includes("mud") || terrain.includes("water")) list.push("Plan post-ride wash, linkage check, and airbox inspection");
+      if (terrain.includes("sand")) list.push("Review tire choice, filter sealing, and cooling margin");
+      if (length === "Long remote ride") list.push("Pack plug, tow strap, spare levers, first aid, and extra layers");
+      lastPrep = list.map((title) => ({ title, bike: val("prepBike") }));
+      prepOut.innerHTML = `<h2>Checklist</h2>${lastPrep.map((item) => rowShell(`<div class="title">${esc(item.title)}</div><div class="small">${esc(bikeName(item.bike))}</div>`, `<span class="pill blue">Prep</span>`)).join("")}`;
+    }
+
+    function addPrepTasks() {
+      if (!lastPrep.length) return flash("Generate a checklist first");
+      lastPrep.forEach((item) => db.tasks.push({ id: id(), bike: item.bike, title: item.title, priority: "Low", stage: "Ready Check", status: "Open", notes: "Created from pre-ride checklist." }));
+      save("Checklist added as tasks");
+    }
+
+    function guide(name) {
+      const steps = ["Prepare tools and materials", "Inspect before disassembly", "Perform the work carefully", "Verify fit and function", "Log completion"];
+      guideOut.innerHTML = `<div class="notice">Generic ${esc(name)} workflow. Verify exact specs, torque values, capacities, and critical procedures in the official manual.</div>${steps.map((step, index) => rowShell(`<div class="title">${index + 1}. ${esc(step)}</div>`, `<span class="pill blue">Guide</span>`)).join("")}`;
+    }
+
+    function autoFromText(text, bikeId) {
+      const txt = text.toLowerCase();
+      if (txt.includes("dust") || txt.includes("filter")) addAutoTask(bikeId, "Check and clean air filter", "High", "Service / Repair");
+      if (txt.includes("brake")) addAutoTask(bikeId, "Inspect brake issue", "Medium", "Diagnose");
+      if (txt.includes("oil")) addAutoTask(bikeId, "Review oil/service need", "Medium", "Ready Check");
+      if (txt.includes("tire") || txt.includes("traction") || txt.includes("slip")) addAutoTask(bikeId, "Inspect tire / traction issue", "Medium", "Diagnose");
+      if (txt.includes("part") || txt.includes("order")) addAutoTask(bikeId, "Review parts needed", "Medium", "Parts to Order");
+    }
+
+    function addAutoTask(bikeId, title, priority, stage) {
+      db.tasks.push({ id: id(), bike: bikeId, title, priority, stage, status: "Open", notes: "Created from note." });
+    }
+
+    function parseQuick() {
+      const text = val("quickNote");
+      if (!text) return flash("Add a note first");
+      const bikeId = db.active;
+      const hoursMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:hour|hr|hrs)/i);
+      const hours = hoursMatch ? Number(hoursMatch[1]) : "";
+      db.rides.unshift({ id: id(), bike: bikeId, rider: "", hours, terrain: "Quick note", weather: "", date: new Date().toISOString().slice(0, 10), notes: text });
+      if (hours) {
+        const b = db.bikes.find((item) => item.id === bikeId);
+        if (b) b.hours = Number((Number(b.hours || 0) + hours).toFixed(1));
+      }
+      autoFromText(text, bikeId);
+      if (/front|rear|psi|click|deflect|traction|sag|rebound|compression/i.test(text)) {
+        const psi = text.match(/(\d+(?:\.\d+)?)\s*psi/i)?.[1] || "";
+        db.setups.unshift({ id: id(), bike: bikeId, rider: "", terrain: "Quick note", front: text.toLowerCase().includes("front") ? psi : "", rear: text.toLowerCase().includes("rear") ? psi : "", suspension: "", good: text, bad: "", next: "Review before next ride" });
+      }
+      db.notes.unshift({ id: id(), bike: bikeId, date: new Date().toISOString().slice(0, 10), text });
+      save("Quick note parsed");
+    }
+
+    function saveQuickOnly() {
+      const text = val("quickNote");
+      if (!text) return flash("Add a note first");
+      db.notes.unshift({ id: id(), bike: db.active, date: new Date().toISOString().slice(0, 10), text });
+      save("Note saved");
+    }
+
+    function move(taskId, direction) {
+      const task = db.tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      const index = stages.indexOf(task.stage);
+      task.stage = stages[Math.max(0, Math.min(stages.length - 1, index + direction))];
+      if (task.stage !== "Done") task.status = "Open";
+      save("Task moved");
+    }
+
+    function done(taskId) {
+      const task = db.tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      task.status = "Done";
+      task.stage = "Done";
+      save("Task completed");
+    }
+
+    const schemas = {
+      bikes: ["year", "make", "model", "type", "hours", "rider", "notes"],
+      riders: ["name", "height", "weight", "skill", "notes"],
+      rides: ["date", "bike", "rider", "hours", "terrain", "weather", "notes"],
+      tasks: ["bike", "title", "priority", "stage", "status", "notes"],
+      setups: ["bike", "rider", "terrain", "front", "rear", "suspension", "good", "bad", "next"],
+      manuals: ["bike", "title", "url", "notes"],
+      parts: ["bike", "type", "brand", "status", "notes"]
+    };
+
+    function editItem(collection, itemId) {
+      const item = db[collection].find((entry) => entry.id === itemId);
+      if (!item) return;
+      schemas[collection].forEach((field) => {
+        const next = prompt(`Edit ${field}`, item[field] ?? "");
+        if (next !== null) item[field] = field === "hours" ? Number(next || 0) : next;
+      });
+      save("Item updated");
+    }
+
+    function deleteItem(collection, itemId) {
+      if (!confirm("Delete this item from local RideLoop data?")) return;
+      db[collection] = db[collection].filter((entry) => entry.id !== itemId);
+      if (collection === "bikes" && db.active === itemId) db.active = db.bikes[0]?.id || "";
+      save("Item deleted");
+    }
+
+    function exportData() {
+      rawData.value = JSON.stringify(db, null, 2);
+      rawData.focus();
+      flash("Export ready");
+    }
+
+    function importData() {
+      try {
+        const incoming = JSON.parse(val("rawData"));
+        if (!incoming || !Array.isArray(incoming.bikes)) throw new Error("Missing bikes array");
+        if (!confirm("Import will replace the current local RideLoop data on this device. Continue?")) return;
+        db = migrate(incoming);
+        save("Import complete");
+      } catch (error) {
+        flash("Import failed: invalid JSON");
+      }
+    }
+
+    function resetDemo() {
+      if (!confirm("Reset RideLoop Garage local data on this device?")) return;
+      localStorage.removeItem(storageKey);
+      db = structuredClone(seed);
+      save("Demo data reset");
+    }
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    render();
+  </script>
+</body>
+</html>

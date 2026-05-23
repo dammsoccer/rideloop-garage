@@ -1,0 +1,13 @@
+{
+  "name": "RideLoop Garage",
+  "short_name": "RideLoop",
+  "description": "Local-first garage assistant for dirt bike maintenance, setup, prep, parts, and ride logs.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f0d",
+  "theme_color": "#0b0f0d",
+  "orientation": "portrait-primary",
+  "categories": ["productivity", "utilities"],
+  "icons": []
+}
